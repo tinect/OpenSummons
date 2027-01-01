@@ -103,6 +103,7 @@ if b.SetFontObject then b:SetFontObject("ChatFontNormal")end;if b.SetTextInsets 
 ao(b,Z.inputBg,Z.stoneBorder)
 local function c(s)if s.ClearFocus then s:ClearFocus()end end;b:SetScript("OnEscapePressed",function(s)s._osEsc=true;c(s);s._osEsc=nil;local f=r or(a and UI.RefreshSettings);if f then f()end end)
 if a then local d;b:SetScript("OnEnterPressed",function(s)d=false;c(s);if not d then a(s)end end);b:SetScript("OnEditFocusLost",function(s)if s._osEsc then s._osEsc=nil;return end;d=true;a(s)end)end
+local S=A.GetEllesmereSkin and A.GetEllesmereSkin();if S and S.IsEnabled()then S.EditBox(b)end
 return b
 end
 local ac={native="[|cff38bdf8OS|r]",wuber="[|cffa855f7W|r]",wyft="[|cff2dd4bfWY|r]",sumunion="[|cff34d399U|r]",chat="[|cff94a3b8Chat|r]",whisper="[|cff94a3b8Whisp|r]"}

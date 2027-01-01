@@ -8,6 +8,7 @@
 ## X-Website: https://github.com/JustBenji/OpenSummons
 ## X-Curse-Project-ID: 1917668
 ## SavedVariables: OpenSummonDB
+## OptionalDeps: EllesmereUI
 
 Core\Init.lua
 Core\Blocklist.lua
