@@ -12,9 +12,11 @@ local e=_euiTrack[frame]
 if e then e.sel=sel else e={kind=kind,frame=frame,sel=sel};_euiTrack[frame]=e end
 _euiApply(e)
 end
+local function _euiResweep()for _,e in pairs(_euiTrack)do _euiApply(e)end end
 if _G.EllesmereUI and _G.EllesmereUI.RegisterSkin then _G.EllesmereUI.RegisterSkin("OpenSummons",function(S)
 EUI=S
-for _,e in pairs(_euiTrack)do _euiApply(e)end
+_euiResweep()
+if S.OnLooksChanged then S.OnLooksChanged(_euiResweep)end
 end)end
 function U.GetEllesmereSkin()return EUI end
 local y,c,r,an,f,aj,V,g,B,d,l,I,t,b,i,J,v,A,m,ao,j=math.floor,math.max,math.min,math.cos,type,"Interface\\Buttons\\WHITE8X8",[[Interface\AddOns\OpenSummon\Media\]],"Interface\\","Interface\\Buttons\\","TOPLEFT","TOPRIGHT","BOTTOMLEFT","BOTTOMRIGHT","CENTER","LEFT","RIGHT","BACKGROUND","ARTWORK","OVERLAY","BORDER","function"local function k(b,c,d,i,a)return{bgFile=b,edgeFile=c,tile=a~=nil,tileSize=a,edgeSize=d,insets={left=i,right=i,top=i,bottom=i}}end
