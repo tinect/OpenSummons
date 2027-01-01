@@ -1,6 +1,21 @@
 local ar,N=...local U={}N.UITheme=U
 local EUI=nil
-if _G.EllesmereUI and _G.EllesmereUI.RegisterSkin then _G.EllesmereUI.RegisterSkin("OpenSummons",function(S)EUI=S end)end
+local _euiTrack=setmetatable({},{__mode="k"})
+local function _euiApply(e)
+if not EUI or not EUI.IsEnabled()then return end
+if e.kind=="Tab"then EUI.Tab(e.frame);if EUI.SetTabSelection then EUI.SetTabSelection(e.frame,e.sel)end
+else EUI[e.kind](e.frame)end
+end
+function U.TrackEUI(kind,frame,sel)
+if not frame then return end
+local e=_euiTrack[frame]
+if e then e.sel=sel else e={kind=kind,frame=frame,sel=sel};_euiTrack[frame]=e end
+_euiApply(e)
+end
+if _G.EllesmereUI and _G.EllesmereUI.RegisterSkin then _G.EllesmereUI.RegisterSkin("OpenSummons",function(S)
+EUI=S
+for _,e in pairs(_euiTrack)do _euiApply(e)end
+end)end
 function U.GetEllesmereSkin()return EUI end
 local y,c,r,an,f,aj,V,g,B,d,l,I,t,b,i,J,v,A,m,ao,j=math.floor,math.max,math.min,math.cos,type,"Interface\\Buttons\\WHITE8X8",[[Interface\AddOns\OpenSummon\Media\]],"Interface\\","Interface\\Buttons\\","TOPLEFT","TOPRIGHT","BOTTOMLEFT","BOTTOMRIGHT","CENTER","LEFT","RIGHT","BACKGROUND","ARTWORK","OVERLAY","BORDER","function"local function k(b,c,d,i,a)return{bgFile=b,edgeFile=c,tile=a~=nil,tileSize=a,edgeSize=d,insets={left=i,right=i,top=i,bottom=i}}end
 local function s(o,c)if o and o.SetTextColor and c then o:SetTextColor(c[1],c[2],c[3],c[4]or 1)end end
@@ -25,7 +40,7 @@ local r,g,b,a=c[1],c[2],c[3],c[4]or 1 if t._osSolidR==r and t._osSolidG==g and t
 local function O(b,d)if b._osWowBtn then return b._osWowBtn end b._osWowBtn=Z(b,r(d and 16 or 10,c(4,y((o(b,"GetWidth")or 64)*.35))),.09375,.53125,.6875,a.btnHl,.625)return b._osWowBtn end
 local function p(c,h,i,j)local b=O(c,j)if not b then return end
 local e,d=D[h]or D.default,h=="subtle"or c._osDimmed==true or(c.IsEnabled and c:IsEnabled()==false)local f,g,m=d and a.btnDis or i and(e[1]==a.btnUp and a.btnDn or a.btnDis)or e[1],d and D.subtle[2]or e[2],not d and i and .85 or 1 b.L:SetTexture(f)u(b.L,g,m)b.L:Show()b.M:SetTexture(f)u(b.M,g,m)b.M:Show()b.R:SetTexture(f)u(b.R,g,m)b.R:Show()if d then w(b.H,false)end s(c.text,d and D.subtle[3]or e[3])if c.text and c.text.SetShadowColor then c.text:SetShadowColor(0,0,0,.95)c.text:SetShadowOffset(1,-1)end end
-function U.ApplyWindowChrome(a,b)if not a then return nil end b=f(b)=="table"and b or nil local c={_panel=a,_compact=b and b.compact and true or false,_accent="purple"}if not a.SetBackdrop then local b=e(a,v,-8)if b then F(b,x)E(b,a,6,-6,-6,6)a._osBgFill=b end end c.Layout=function(s)local g=s._accent=="gold"if s._lastGold==g then return end s._lastGold=g if a.SetBackdrop then Y(a,s._compact and ag or S,g)end end c:Layout()if EUI and EUI.IsEnabled()then EUI.Shell(a)end a._osChrome=c return c end
+function U.ApplyWindowChrome(a,b)if not a then return nil end b=f(b)=="table"and b or nil local c={_panel=a,_compact=b and b.compact and true or false,_accent="purple"}if not a.SetBackdrop then local b=e(a,v,-8)if b then F(b,x)E(b,a,6,-6,-6,6)a._osBgFill=b end end c.Layout=function(s)local g=s._accent=="gold"if s._lastGold==g then return end s._lastGold=g if a.SetBackdrop then Y(a,s._compact and ag or S,g)end end c:Layout()U.TrackEUI("Shell",a)a._osChrome=c return c end
 function U.SetWindowChromeAccent(b,d)local a=b and b._osChrome if not a then return end
 local c=d=="gold"and"gold"or"purple"if a._accent~=c or a._lastGold==nil then a._accent=c if a.Layout then a:Layout()end end end
 function U.ApplyHeader(b)if not b then return nil end
@@ -51,7 +66,7 @@ local function k(n)local b=c(0,r(a.maxOffset,y(n+.5)))if b~=a.offset then a.offs
 local p=a.SetHeight a.SetHeight=function(s,b)local a=c(24,b or 200)if s._trackH~=a then s._trackH=a if p then p(s,a)end if s.maxOffset>0 then l()end end end a.Update=function(s,o,a,b)s.visible,s.total=c(1,a or 1),c(0,b or 0)s.maxOffset=c(0,s.total-s.visible)s.offset=c(0,r(s.maxOffset,o or 0))if s.maxOffset<=0 then s:Hide()return false end l()s:Show()return true end
 local e,d local function g()if e or d~=nil then e,d=nil b:SetScript("OnUpdate",nil)h(false)end end
 local function x()if f(IsMouseButtonDown)==j then local b,a=pcall(IsMouseButtonDown,"LeftButton")if b and not N.IsSecret(a)and not a then g()return end end
-local y=i(a)if not y or y==d or a.maxOffset<=0 then return end d=y local h=o(a,"GetTop")if h then k(c(0,r(1,(h-y-e)/c(1,a._trackH-(o(b,"GetHeight")or 24))))*a.maxOffset)end end b:SetScript("OnEnter",function()h(true)end)b:SetScript("OnLeave",function()if not e then h(false)end end)b:SetScript("OnMouseDown",function()local c,f=i(a),o(b,"GetTop")e,d=c and f and(f-c)or 0 b:SetScript("OnUpdate",x)end)b:SetScript("OnMouseUp",g)b:SetScript("OnHide",g)a:SetScript("OnHide",g)a:SetScript("OnMouseDown",function()local y,b=i(a),o(a,"GetTop")if y and b and a.maxOffset>0 then k(c(0,r(1,(b-y)/c(1,a._trackH)))*a.maxOffset)end end)a:SetScript("OnMouseWheel",function(_,d)k(a.offset-(d or 0))end)if EUI and EUI.IsEnabled()then EUI.ScrollBar(a)end a:Hide()return a end
+local y=i(a)if not y or y==d or a.maxOffset<=0 then return end d=y local h=o(a,"GetTop")if h then k(c(0,r(1,(h-y-e)/c(1,a._trackH-(o(b,"GetHeight")or 24))))*a.maxOffset)end end b:SetScript("OnEnter",function()h(true)end)b:SetScript("OnLeave",function()if not e then h(false)end end)b:SetScript("OnMouseDown",function()local c,f=i(a),o(b,"GetTop")e,d=c and f and(f-c)or 0 b:SetScript("OnUpdate",x)end)b:SetScript("OnMouseUp",g)b:SetScript("OnHide",g)a:SetScript("OnHide",g)a:SetScript("OnMouseDown",function()local y,b=i(a),o(a,"GetTop")if y and b and a.maxOffset>0 then k(c(0,r(1,(b-y)/c(1,a._trackH)))*a.maxOffset)end end)a:SetScript("OnMouseWheel",function(_,d)k(a.offset-(d or 0))end)U.TrackEUI("ScrollBar",a)a:Hide()return a end
 local function G(a)if not a then return end
 local d,g=a._osDimmed and true or false,a._osAccent=="gold"p(a,d and"subtle"or g and"gold"or"primary",a._osPressed,true)s(a.sub,ap[d and"d"or g and"g"or"n"])end
 function U.ApplySummonButton(a)if not a then return nil end a._osVariant,a._osAccent="cta","purple"if a.text then n(a.text,b,a,b,0,6)if a.text.SetFontObject then a.text:SetFontObject"GameFontNormalLarge"end s(a.text,h)end if not a.sub and a.CreateFontString then local c=a:CreateFontString(nil,m,"GameFontHighlightSmall")c:SetPoint(b,a,b,0,-10)s(c,ap.n)c:SetText""a.sub=c end O(a,true)U.AttachGlowHover(a)G(a)return a._osWowBtn end
@@ -66,6 +81,6 @@ function U.ApplyMinimapLogo(a)if not a then return nil end
 local t=e(a,A,1)if t then t:SetTexture(H.logo64)t:SetSize(18,18)t:SetPoint(b,a,b,0,0)a._osLogoTex=t end return t end
 function U.ApplyCard(f,a)q(f,a and P.cardSelected or P.cardBg,a and P.voidPurpleLight or P.stoneBorder)end
 function U.ApplyButtonStyle(a,d,c)if not a then return end
-local v,b=d or"default",(not a.IsEnabled or a:IsEnabled()~=false)and true or false if not c and a._osIsTab==false and a._osVariant==v and a._osLastEn==b then return end a._osIsTab,a._osVariant,a._osLastEn=false,v,b if a._osBackdropSpec~=nil and a.SetBackdrop then a:SetBackdrop(nil)R(a)end p(a,v,a._osPressed,false)U.AttachButtonPress(a)if EUI and EUI.IsEnabled()then EUI.Button(a)end end
+local v,b=d or"default",(not a.IsEnabled or a:IsEnabled()~=false)and true or false if not c and a._osIsTab==false and a._osVariant==v and a._osLastEn==b then return end a._osIsTab,a._osVariant,a._osLastEn=false,v,b if a._osBackdropSpec~=nil and a.SetBackdrop then a:SetBackdrop(nil)R(a)end p(a,v,a._osPressed,false)U.AttachButtonPress(a)U.TrackEUI("Button",a)end
 function U.ApplyTab(b,f,e)if not b then return end
-local d=f and true or false if not e and b._osIsTab==true and b._osTabActive==d then return end b._osIsTab,b._osTabActive=true,d local c=b._osWowTab or Z(b,12,.15625,.84375,1,a.tabHl)b._osWowTab=c if c then local b=d and a.tabAct or a.tabIn c.L:SetTexture(b)c.M:SetTexture(b)c.R:SetTexture(b)c.L:Show()c.M:Show()c.R:Show()if d then w(c.H,false)end end s(b.text,d and h or z)if EUI and EUI.IsEnabled()then EUI.Tab(b)if EUI.SetTabSelection then EUI.SetTabSelection(b,d)end end end
+local d=f and true or false if not e and b._osIsTab==true and b._osTabActive==d then return end b._osIsTab,b._osTabActive=true,d local c=b._osWowTab or Z(b,12,.15625,.84375,1,a.tabHl)b._osWowTab=c if c then local b=d and a.tabAct or a.tabIn c.L:SetTexture(b)c.M:SetTexture(b)c.R:SetTexture(b)c.L:Show()c.M:Show()c.R:Show()if d then w(c.H,false)end end s(b.text,d and h or z)U.TrackEUI("Tab",b,d)end
